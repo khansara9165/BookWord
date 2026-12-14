@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "macros.html" import cover, status_badge %}
+{% block title %}My Books{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="page-title mb-0">My Books</h1>
+  <a href="{{ url_for('search') }}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Add a book</a>
+</div>
+
+{% if entries %}
+<!-- JavaScript status filter (static/js/my_books.js) -->
+<div class="filter-pills mb-4" role="group" aria-label="Filter by status" id="statusFilter">
+  <button type="button" class="btn btn-outline-brand active" data-status="all">
+    All <span class="badge rounded-pill ms-1" data-count="all"></span>
+  </button>
+  {% for s in statuses %}
+  <button type="button" class="btn btn-outline-brand" data-status="{{ s.name }}">
+    {{ s.name }} <span class="badge rounded-pill ms-1" data-count="{{ s.name }}"></span>
+  </button>
+  {% endfor %}
+</div>
+
+<div class="list-group" id="bookList">
+  {% for e in entries %}
+  <div class="list-group-item d-flex gap-3 align-items-center entry" id="entry-{{ e.entry_id }}" data-status="{{ e.status }}">
+    {{ cover(e.cover_id, e.title) }}
+    <div class="flex-grow-1">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="book-title">{{ e.title }}</span> {{ status_badge(e.status) }}
+      </div>
+      <div class="small text-muted">{{ e.author }}{% if e.first_publish_year %} · {{ e.first_publish_year }}{% endif %}</div>
+      {% if e.note %}<div class="note mt-1">“{{ e.note }}”</div>{% endif %}
+      <div class="small text-muted mt-1">Saved {{ e.saved_at[:10] }}</div>
+    </div>
+    <div class="d-flex gap-2 flex-shrink-0">
+      <a href="{{ url_for('edit_entry', entry_id=e.entry_id) }}" class="btn btn-sm btn-outline-brand">
+        <i class="bi bi-pencil"></i> Edit
+      </a>
+      <form action="{{ url_for('delete_entry', entry_id=e.entry_id) }}" method="post" class="delete-form">
+        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove {{ e.title }}">
+          <i class="bi bi-trash"></i> Remove
+        </button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<p id="emptyFilter" class="text-muted text-center my-4 d-none">No books with this status yet.</p>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-flower1 display-3 text-brand"></i>
+  <p class="mt-3 serif fs-4">Your shelf is waiting for its first book.</p>
+  <a href="{{ url_for('search') }}" class="btn btn-brand">Search for a book</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/my_books.js') }}"></script>
+{% endblock %}

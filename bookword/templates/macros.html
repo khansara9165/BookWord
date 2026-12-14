@@ -1,0 +1,16 @@
+{# Small cover image, or a placeholder when Open Library has no cover #}
+{% macro cover(cover_id, title) -%}
+{% if cover_id %}
+  <img src="https://covers.openlibrary.org/b/id/{{ cover_id }}-M.jpg" alt="Cover of {{ title }}"
+       class="cover" loading="lazy"
+       onerror="this.outerHTML='<div class=&quot;cover cover-placeholder&quot;><i class=&quot;bi bi-flower1&quot;></i></div>'">
+{% else %}
+  <div class="cover cover-placeholder" aria-hidden="true"><i class="bi bi-flower1"></i></div>
+{% endif %}
+{%- endmacro %}
+
+{# Badge for a reading status #}
+{% macro status_badge(status) -%}
+{% set cls = {'Want to Read': 'want', 'Reading': 'reading', 'Finished': 'finished'} %}
+<span class="badge-status {{ cls.get(status, 'want') }}">{{ status }}</span>
+{%- endmacro %}

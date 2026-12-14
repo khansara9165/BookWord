@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "macros.html" import cover %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1 class="page-title mb-1">Find a book</h1>
+<p class="text-muted mb-4">Search Open Library by title, then save it to your shelf.</p>
+
+<form action="{{ url_for('search') }}" method="get" class="d-flex gap-2 mb-4 search-form" role="search">
+  <input type="search" name="q" value="{{ q }}" class="form-control form-control-lg"
+         placeholder="Type a book title, e.g. The Hobbit" aria-label="Book title" autofocus>
+  <button class="btn btn-brand btn-lg" type="submit">
+    <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+    <span class="btn-label"><i class="bi bi-search"></i> Search</span>
+  </button>
+</form>
+
+{% if error %}
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ error }}</div>
+{% elif results is not none %}
+  {% if results %}
+    <p class="text-muted small">Showing {{ results|length }} result{{ 's' if results|length != 1 }} for “{{ q }}” from Open Library.</p>
+    <div class="list-group">
+      {% for book in results %}
+      <div class="list-group-item d-flex gap-3 align-items-center">
+        {{ cover(book.cover_id, book.title) }}
+        <div class="flex-grow-1">
+          <div class="book-title">{{ book.title }}</div>
+          <div class="small text-muted">
+            {{ book.author }}{% if book.first_publish_year %} · {{ book.first_publish_year }}{% endif %}
+          </div>
+          <div class="small text-muted"><i class="bi bi-hash"></i>{{ book.ol_work_id }}</div>
+        </div>
+        {% if book.ol_work_id in saved_ids %}
+          <a href="{{ url_for('edit_entry', entry_id=saved_ids[book.ol_work_id]) }}" class="btn btn-outline-brand btn-sm text-nowrap">
+            <i class="bi bi-check2"></i> On your list
+          </a>
+        {% else %}
+          <form action="{{ url_for('save_book') }}" method="post">
+            <input type="hidden" name="ol_work_id" value="{{ book.ol_work_id }}">
+            <input type="hidden" name="title" value="{{ book.title }}">
+            <input type="hidden" name="author" value="{{ book.author }}">
+            <input type="hidden" name="first_publish_year" value="{{ book.first_publish_year or '' }}">
+            <input type="hidden" name="cover_id" value="{{ book.cover_id or '' }}">
+            <input type="hidden" name="q" value="{{ q }}">
+            <button type="submit" class="btn btn-brand btn-sm"><i class="bi bi-bookmark-plus"></i> Save Book</button>
+          </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">No books matched “{{ q }}”. Please try another title.</div>
+  {% endif %}
+{% else %}
+  <p class="text-muted">Type a title and press <strong>Search</strong> to find books on Open Library.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{% endblock %}

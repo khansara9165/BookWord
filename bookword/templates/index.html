@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "macros.html" import cover, status_badge %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-5">
+  <div class="row align-items-center g-5 pb-5">
+    <div class="col-lg-7">
+      <div class="hero-eyebrow mb-3">✦ a little shelf of my own ✦</div>
+      <h1 class="mb-3">Every book you love,<br><em>kept in one place.</em></h1>
+      <p class="lead mb-4">Search for a book, save it to your list, and keep track of what you want to read, what you're reading and what you've finished.</p>
+      <form action="{{ url_for('search') }}" method="get" class="d-flex gap-2 search-form" role="search">
+        <input type="search" name="q" class="form-control form-control-lg" placeholder="Search by title, e.g. The Hobbit" aria-label="Book title">
+        <button class="btn btn-brand btn-lg px-4" type="submit"><i class="bi bi-search"></i><span class="d-none d-sm-inline"> Search</span></button>
+      </form>
+    </div>
+    <div class="col-lg-5 d-none d-md-block">
+      <div class="blossom-window" role="img" aria-label="An arched library window full of pink cherry blossoms"><div class="tree"></div></div>
+      <div class="window-sill"></div>
+    </div>
+  </div>
+</section>
+
+<div class="row g-4 mb-5">
+  {% set icons = {'Want to Read': 'bi-bookmark-heart', 'Reading': 'bi-book-half', 'Finished': 'bi-stars'} %}
+  {% for name, n in counts.items() %}
+  <div class="col-md-4">
+    <a href="{{ url_for('my_books') }}#{{ name|lower|replace(' ', '-') }}" class="card stat-card text-decoration-none h-100">
+      <div class="card-body d-flex justify-content-between align-items-center p-4">
+        <div>
+          <div class="text-muted small fw-bold text-uppercase" style="letter-spacing:.12em">{{ name }}</div>
+          <div class="stat-number">{{ n }}</div>
+        </div>
+        <div class="stat-heart"><i class="bi {{ icons[name] }}"></i></div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<h2 class="h3 mb-3">Recently saved <span style="color:var(--blush)">✦</span></h2>
+{% if recent %}
+<div class="list-group mb-3">
+  {% for e in recent %}
+  <div class="list-group-item d-flex gap-3 align-items-center">
+    {{ cover(e.cover_id, e.title) }}
+    <div class="flex-grow-1">
+      <div class="book-title">{{ e.title }}</div>
+      <div class="small text-muted">{{ e.author }}</div>
+      {% if e.note %}<div class="note">“{{ e.note }}”</div>{% endif %}
+    </div>
+    {{ status_badge(e.status) }}
+  </div>
+  {% endfor %}
+</div>
+<a href="{{ url_for('my_books') }}" class="fw-bold">See all my books →</a>
+{% else %}
+<p class="text-muted">Your shelf is empty. <a href="{{ url_for('search') }}">Search for a book</a> to get started.</p>
+{% endif %}
+{% endblock %}

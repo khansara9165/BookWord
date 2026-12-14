@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "macros.html" import cover %}
+{% block title %}Edit {{ entry.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('my_books') }}">My Books</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Edit entry</li>
+  </ol>
+</nav>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body p-4">
+        <div class="d-flex gap-3 align-items-center mb-4">
+          {{ cover(entry.cover_id, entry.title) }}
+          <div>
+            <h1 class="page-title mb-1" style="font-size:2rem">{{ entry.title }}</h1>
+            <div class="text-muted">{{ entry.author }}{% if entry.first_publish_year %} · {{ entry.first_publish_year }}{% endif %}</div>
+            <div class="small text-muted">Saved {{ entry.saved_at[:10] }} · Open Library ID {{ entry.ol_work_id }}</div>
+          </div>
+        </div>
+
+        <form method="post" id="editForm">
+          <fieldset class="mb-3">
+            <legend class="form-label fs-6">Reading status</legend>
+            <div class="d-flex flex-wrap gap-2">
+              {% for s in statuses %}
+              <input type="radio" class="btn-check" name="status_id" id="status{{ s.status_id }}"
+                     value="{{ s.status_id }}" {{ 'checked' if s.status_id == status_id }} required>
+              <label class="btn btn-outline-brand" for="status{{ s.status_id }}">{{ s.name }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div class="mb-3">
+            <label for="note" class="form-label">Personal note</label>
+            <textarea class="form-control" id="note" name="note" rows="3" maxlength="{{ note_max }}"
+                      placeholder="e.g. My friend recommended this.">{{ note }}</textarea>
+            <div class="form-text"><span id="noteCount">{{ note|length }}</span>/{{ note_max }} characters</div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-brand"><i class="bi bi-check-lg"></i> Save changes</button>
+            <a href="{{ url_for('my_books') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Live character counter for the note
+  const note = document.getElementById("note");
+  const count = document.getElementById("noteCount");
+  note.addEventListener("input", () => {
+    count.textContent = note.value.length;
+    count.parentElement.classList.toggle("text-danger", note.value.length >= {{ note_max }});
+  });
+</script>
+{% endblock %}
